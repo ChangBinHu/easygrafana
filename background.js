@@ -8,9 +8,8 @@ chrome.runtime.onMessage.addListener((request,sender,respond)=>{
   }else{
     const A=globalThis.EasyGrafanaModelApi;
     chrome.storage.local.get(A.CONFIG_KEY).then(data=>{
-      try{const c=A.normalize(data[A.CONFIG_KEY]);respond({configured:true,endpoint:c.endpoint,model:c.model,revision:c.revision});}
-      catch{respond({configured:false});}
-    },()=>respond({configured:false}));
+      respond(A.configInfo(data[A.CONFIG_KEY]));
+    },()=>respond({configured:false,reason:'读取模型 API 配置失败，请刷新配置或重新打开弹窗。'}));
   }
   return true;
 });

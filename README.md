@@ -1,4 +1,4 @@
-# EasyGrafana 1.23.2
+# EasyGrafana 1.23.3
 
 **简体中文** | [English](README.en.md)
 
@@ -44,7 +44,7 @@ bash Install-Codex-Bridge.command
 
 ## 第一步：安装浏览器扩展
 
-1. 获取扩展 ZIP：[已发布版本](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip)，或使用维护者提供的当前版本安装包。本文对应 1.23.2；下载后可在扩展管理页核对版本。
+1. 获取扩展 ZIP：[已发布版本](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip)，或使用维护者提供的当前版本安装包。本文对应 1.23.3；下载后可在扩展管理页核对版本。
 2. 解压到固定的 `EasyGrafana` 文件夹，保留此文件夹。
 3. Chrome 打开 `chrome://extensions`；Edge 打开 `edge://extensions`。开启「开发者模式」，点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的文件夹。
 4. 刷新 Grafana Explore 日志页。如浏览器询问网站访问权限，允许在需要使用的 Grafana 站点运行。已有另一份旧扩展时，先禁用旧副本，避免重复运行。
@@ -146,6 +146,13 @@ AI 分析不会修改或执行 Grafana 查询，也不会执行日志中的命�
 | Codex 登录失效 | 运行 `codex login`，完成后重试 |
 | 没有代码证据 | 核对本次项目目录和源码版本；检索范围有限，缺少证据不能当作已验证结论 |
 | 更新后界面没有变化 | 核对浏览器加载目录，在扩展管理页重新加载，并刷新 Grafana |
+
+## 1.23.3：AI 分析入口与配置提示
+
+- 查询栏的「AI 分析」改为紫色实心按钮，增加星芒图标、加粗文字及悬停和键盘聚焦样式，更容易找到入口。
+- SK 配置不完整时，在「直接分析」按钮旁列出缺少的 API 地址、模型名或 SK；配置格式不合法、读取中和读取失败也有明确提示，不显示密钥内容。
+- 补齐并保存配置后，返回弹窗点击「刷新配置」，提示自动消失，按钮恢复可用。
+- 171 项自动测试通过；真实 Chrome / Grafana 已验证按钮样式、缺项提示、刷新恢复及清理测试配置后的状态。此次验证未发送模型请求。
 
 ## 1.23.2：API 地址与分析弹窗修复
 

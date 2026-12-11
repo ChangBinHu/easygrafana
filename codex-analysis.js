@@ -100,7 +100,7 @@
       <label for="focus">分析重点（可选）</label><textarea id="focus" spellcheck="false" aria-describedby="focusHint" placeholder="例如：为什么请求超时？重点检查重试过程和异常发生顺序。"></textarea>
       <p id="focusHint">分析、打开或复制时会包含本次分析重点；留空按默认方式分析。日志与结果不会保存到扩展设置。</p>
       <details id="setup"><summary>首次使用：一键安装本机桥接</summary><p>在加载此扩展的同一个文件夹中：macOS 双击 <strong>Install-Codex-Bridge.command</strong>；Linux 运行 <strong>install-codex-bridge.sh</strong>（选择“在终端运行”）。会自动识别扩展 ID 和本机 Codex，无需填写模型 API。</p><p>需要 Node.js 18+ 和兼容的 Codex CLI。安装器会检查登录；尚未登录时按提示由本人完成 codex login。安装成功后刷新 Grafana 即可。</p><details><summary>命令行安装（备用）</summary><p>在扩展目录打开终端，运行：</p><pre id="setupCommand"></pre></details><p>本机 Codex 模式仅分析日志；模型 API 勾选结合代码时会只读检索配置的项目目录。两种方式都不执行日志中的指令。</p></details>
-      <p id="bridgeStatus" role="status" hidden></p><p id="status" role="status" aria-live="polite"></p><footer><button id="analyze" type="button">直接分析</button><button id="cancelAnalysis" type="button" hidden>取消分析</button><button id="copyResult" type="button" disabled>复制结果</button><button id="copy" type="button">复制分析内容</button><button id="open" type="button">打开 Codex（备用）</button></footer>
+      <p id="bridgeStatus" role="status" hidden></p><p id="status" role="status" aria-live="polite"></p><footer><button id="analyze" type="button" aria-describedby="analyzeHint">直接分析</button><span id="analyzeHint" role="status" aria-live="polite" hidden style="color:#ffcf87;flex-basis:100%"></span><button id="cancelAnalysis" type="button" hidden>取消分析</button><button id="copyResult" type="button" disabled>复制结果</button><button id="copy" type="button">复制分析内容</button><button id="open" type="button">打开 Codex（备用）</button></footer>
       <details id="codeSection" hidden><summary>本轮检索的代码证据</summary><pre id="codeEvidence" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow:auto"></pre></details>
       <section id="resultSection" hidden aria-label="日志分析结果"><h3>分析结果</h3><pre id="result" tabindex="0"></pre>
       <label for="question">继续追问</label><textarea id="question" spellcheck="false" aria-describedby="followupHint" placeholder="例如：为什么登录成功还会没有权限？也可以粘贴脱敏后的补充日志。"></textarea>
@@ -247,6 +247,8 @@
     const includeCode=$('#includeCode');includeCode.checked=true;
     const destination=()=>provider.value==='api'?'api:'+apiInfo?.revision+(includeCode.checked?':code:'+path.value.trim():''):'codex';
     const analysisBusy=busy=>{
+      const hint=providerLoading?'正在读取分析方式…':provider.value==='api'?(apiLoading?'正在读取模型 API 配置…':!apiInfo?.configured?(apiInfo?.reason||'未读取到完整的模型 API 配置，请打开“配置模型 API / SK”检查并保存，然后刷新配置。'):''):'';
+      $('#analyzeHint').textContent=hint;$('#analyzeHint').hidden=!hint;
       $('#analyze').disabled=busy || providerLoading || (provider.value==='api' && (apiLoading || !apiInfo?.configured));$('#open').disabled=busy;$('#copy').disabled=busy;
       provider.disabled=busy;$('#refreshApi').disabled=busy || apiLoading;
       includeCode.disabled=busy;path.readOnly=busy;rootInput.readOnly=busy;
@@ -365,7 +367,7 @@
       if(analysisPort || apiLoading)return;
       apiLoading=true;analysisBusy(false);
       try{apiInfo=await runtime?.sendMessage?.({type:'easygrafana-api-info'});}
-      catch{apiInfo=null;}
+      catch{apiInfo={configured:false,reason:'读取模型 API 配置失败，请刷新配置或重新打开弹窗。'};}
       finally{
         apiLoading=false;
         $('#apiInfo').textContent=apiInfo?.configured?`目标服务：${apiInfo.endpoint}\n模型：${apiInfo.model}`:'尚未配置模型 API，请先打开设置页保存服务地址、模型名和 SK。';

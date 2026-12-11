@@ -52,6 +52,11 @@
         .hint{font-size:11px;color:var(--muted);margin:4px 0 0}.hint br{display:none}
         .context,.preview-label{display:none}#preview{display:none}
         .actions{grid-column:3;grid-row:1;display:flex;gap:5px}.primary{height:34px;background:#216fc1;border-color:#216fc1;color:white;white-space:nowrap}
+        #codexAnalyze{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;min-width:104px;padding:5px 14px;background:#7040c8;border-color:#925fe5;color:#fff;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px #7040c833}
+        #codexAnalyze:hover{background:#5e30b4;border-color:#ac82f0}
+        #codexAnalyze:active{background:#50259d;box-shadow:none}
+        #codexAnalyze:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+        #codexAnalyze svg{width:16px;height:16px;flex:none}
         #copy{display:none}.status{grid-column:2 / -1;font-size:11px;color:var(--muted);margin:0}.status:empty{display:none}.error{color:#ed6c75}
         #target{grid-column:1 / -1;font-size:12px}
         details{grid-column:1 / -1;font-size:11px;color:var(--muted)}summary{cursor:pointer}details p{overflow-wrap:anywhere;margin:5px 0}
@@ -79,7 +84,7 @@
             <div id="advancedFields" hidden><label for="raw">原始检索条件</label><textarea id="raw" spellcheck="false" aria-describedby="advancedHint status" placeholder='grep 请求ID | grep -v debug'></textarea><p class="hint" id="advancedHint">只编辑检索条件，环境沿用页面设置 · Enter 换行 · Ctrl / ⌘ + Enter 搜索</p></div>
             <div class="preview-label">将执行的查询</div><pre id="preview" aria-label="查询预览"></pre>
             <p class="status" id="status" role="status" aria-live="polite"></p>
-            <div class="actions"><button id="codexAnalyze" type="button" title="使用本机 Codex 或模型 API 分析日志，在当前页面查看结果">AI 分析</button><button id="copyLogs" type="button" title="复制当前页面已渲染的日志正文；不含未加载的日志">复制页面日志</button><button class="secondary" id="copy" type="button">复制查询</button><button class="primary" id="search" type="submit">搜索 ↵</button></div>
+            <div class="actions"><button id="codexAnalyze" type="button" title="使用本机 Codex 或模型 API 分析日志，在当前页面查看结果"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="m10 2 2.8 7.2L20 12l-7.2 2.8L10 22l-2.8-7.2L0 12l7.2-2.8L10 2Zm10 0 1.1 2.9L24 6l-2.9 1.1L20 10l-1.1-2.9L16 6l2.9-1.1L20 2Z"/></svg>AI 分析</button><button id="copyLogs" type="button" title="复制当前页面已渲染的日志正文；不含未加载的日志">复制页面日志</button><button class="secondary" id="copy" type="button">复制查询</button><button class="primary" id="search" type="submit">搜索 ↵</button></div>
             <details><summary>查询预览与说明</summary><pre id="inlinePreview"></pre><p id="selector"></p><p id="pipeline"></p><p>自动识别 Loki / grep 日志数据源；查询范围以地址栏为准。多查询时仅修改当前选中项。复杂表达式无法转换时保留高级原文。</p><p id="historyStatus"></p><button class="secondary" id="restore" type="button">重新读取当前查询</button></details>
           </form>
         </section>

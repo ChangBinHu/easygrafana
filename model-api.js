@@ -12,6 +12,13 @@
     url.pathname=basePath.endsWith('/chat/completions')?basePath:basePath+'/chat/completions';
     return {endpoint:url.href,origin:url.origin,model:c.model.trim(),apiKey:c.apiKey.trim(),revision:c.revision};
   }
+  function configInfo(config){
+    const missing=[['baseUrl','API 地址'],['model','模型名'],['apiKey','SK / API Key']]
+      .filter(([key])=>typeof config?.[key]!=='string'||!config[key].trim()).map(([,label])=>label);
+    if(missing.length)return {configured:false,reason:'缺少：'+missing.join('、')+'。请在“配置模型 API / SK”中填写并保存，然后刷新配置。'};
+    try{const c=normalize(config);return {configured:true,endpoint:c.endpoint,model:c.model,revision:c.revision};}
+    catch(error){return {configured:false,reason:error.message};}
+  }
   async function analyze(config,prompt,options={}){
     const c=normalize(config);
     let response;
@@ -53,6 +60,6 @@
       return answer;
     }finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
   }
-  const api={CONFIG_KEY,normalize,analyze};root.EasyGrafanaModelApi=api;
+  const api={CONFIG_KEY,normalize,configInfo,analyze};root.EasyGrafanaModelApi=api;
   if(typeof module==='object' && module.exports)module.exports=api;
 })(globalThis);

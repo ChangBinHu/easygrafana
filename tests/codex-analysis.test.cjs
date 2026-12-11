@@ -387,3 +387,19 @@ test('directory failures show installation instructions beside either picker and
   assert.match(label.textContent,/未能连接本机桥接/);assert.match(label.textContent,/安装成功/);
  }
 });
+
+test('disabled analysis explains configuration gaps and clears after refresh or provider switch',async()=>{
+ const h=dialogHarness(),runtime=analysisRuntime();let info={configured:false,reason:'缺少：模型名、SK / API Key。'};
+ runtime.sendMessage=async()=>info;
+ const storage={get:async()=>({'easygrafana.analysis.provider.v1':'api'}),set:async()=>{}};
+ await C.show(h.doc,{text:'logs',runtime,storage}).ready;
+ assert.equal(h.nodes.get('#analyze').disabled,true);assert.equal(h.nodes.get('#analyzeHint').hidden,false);
+ assert.match(h.nodes.get('#analyzeHint').textContent,/缺少：模型名、SK/);
+ info={configured:true,endpoint:'https://api.example.com/chat/completions',model:'demo',revision:'r'};
+ await h.nodes.get('#refreshApi').onclick();
+ assert.equal(h.nodes.get('#analyze').disabled,false);assert.equal(h.nodes.get('#analyzeHint').hidden,true);
+ runtime.sendMessage=async()=>{throw Error('unavailable');};await h.nodes.get('#refreshApi').onclick();
+ assert.equal(h.nodes.get('#analyze').disabled,true);assert.match(h.nodes.get('#analyzeHint').textContent,/读取.*失败/);
+ h.nodes.get('#provider').value='codex';await h.nodes.get('#provider').events.change({isTrusted:true});
+ assert.equal(h.nodes.get('#analyzeHint').hidden,true);assert.equal(h.nodes.get('#analyze').disabled,false);
+});

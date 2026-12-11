@@ -1,4 +1,4 @@
-# EasyGrafana 1.23.2
+# EasyGrafana 1.23.3
 
 [简体中文](README.md) | **English**
 
@@ -44,7 +44,7 @@ The installer detects the extension ID automatically. Refresh Grafana after inst
 
 ## 1. Install the extension
 
-1. Get the [published ZIP](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip) or the current package from the maintainer. This guide describes 1.23.2; check the installed version on the extensions page.
+1. Get the [published ZIP](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip) or the current package from the maintainer. This guide describes 1.23.3; check the installed version on the extensions page.
 2. Extract it into a permanent `EasyGrafana` folder and keep that folder.
 3. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge), enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`.
 4. Refresh Grafana Explore. Allow access to the Grafana sites where you use the extension if prompted. Disable any older duplicate copy.
@@ -146,6 +146,13 @@ Older bridge installations need one installer run to migrate. Later business-mod
 | Codex login expired | Run codex login and retry |
 | No code evidence | Check the project directory and source version; missing evidence is not proof |
 | Old UI after updating | Verify the loaded folder, reload the extension and refresh Grafana |
+
+## 1.23.3: AI analysis entry and configuration hints
+
+- The query-bar AI analysis entry now uses a solid purple button, a sparkle icon, bold text, and distinct hover and keyboard-focus states.
+- When API configuration is incomplete, a hint next to the analysis button lists the missing URL, model, or key. Invalid configuration, loading, and read failures also have explicit messages without exposing key values.
+- After saving complete settings, click Refresh configuration in the dialog to clear the hint and enable analysis.
+- All 171 automated tests pass. Live Chrome / Grafana checks confirmed the button appearance, missing-field hint, refresh recovery, and state after test configuration cleanup. No model request was sent during these checks.
 
 ## 1.23.2: API endpoint and analysis dialog fixes
 

@@ -39,3 +39,13 @@ test('bare service origins append the endpoint without a double slash',()=>{
  for(const baseUrl of ['https://api.example.com','https://api.example.com/','https://api.example.com///'])
   assert.equal(A.normalize({...config,baseUrl}).endpoint,'https://api.example.com/chat/completions');
 });
+
+test('configuration summary lists missing fields and never returns credentials',()=>{
+ assert.match(A.configInfo().reason,/API 地址、模型名、SK/);
+ for(const [key,label] of [['baseUrl','API 地址'],['model','模型名'],['apiKey','SK']]){
+  const info=A.configInfo({...config,[key]:' '});assert.equal(info.configured,false);assert.ok(info.reason.includes(label));assert.ok(!JSON.stringify(info).includes(config.apiKey));
+ }
+ assert.match(A.configInfo({...config,baseUrl:'invalid'}).reason,/地址无效/);
+ assert.match(A.configInfo({...config,apiKey:'bad key'}).reason,/有效 SK/);
+ const info=A.configInfo(config);assert.equal(info.configured,true);assert.equal(info.apiKey,undefined);assert.ok(!JSON.stringify(info).includes(config.apiKey));
+});
