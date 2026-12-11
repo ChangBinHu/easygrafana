@@ -1,4 +1,4 @@
-# EasyGrafana 1.23.0
+# EasyGrafana 1.23.1
 
 **简体中文** | [English](README.en.md)
 
@@ -6,7 +6,7 @@ Chrome / Edge 的 Grafana Explore 扩展：简易/高级日志查询、选区操
 
 ## 第一步：安装浏览器扩展
 
-1. 获取扩展 ZIP：[已发布版本](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip)，或使用维护者提供的当前版本安装包。本文对应 1.23.0；下载后可在扩展管理页核对版本。
+1. 获取扩展 ZIP：[已发布版本](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip)，或使用维护者提供的当前版本安装包。本文对应 1.23.1；下载后可在扩展管理页核对版本。
 2. 解压到固定的 `EasyGrafana` 文件夹，保留此文件夹。
 3. Chrome 打开 `chrome://extensions`；Edge 打开 `edge://extensions`。开启「开发者模式」，点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的文件夹。
 4. 刷新 Grafana Explore 日志页。如浏览器询问网站访问权限，允许在需要使用的 Grafana 站点运行。已有另一份旧扩展时，先禁用旧副本，避免重复运行。
@@ -109,7 +109,7 @@ AI 分析不会修改或执行 Grafana 查询，也不会执行日志中的命�
 | 没有代码证据 | 核对本次项目目录和源码版本；检索范围有限，缺少证据不能当作已验证结论 |
 | 更新后界面没有变化 | 核对浏览器加载目录，在扩展管理页重新加载，并刷新 Grafana |
 
-## 1.23.0：页面内 AI 分析与本机桥接
+## 1.23.1：页面内 AI 分析与本机桥接
 
 - 选区操作栏新增 AI 分析，仅带入选中文字；支持多行和长日志片段。
 - 支持 SK 纯日志、SK 结合本机代码、本机 Codex 三种方式，在 Grafana 内显示回答并连续追问。

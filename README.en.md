@@ -1,4 +1,4 @@
-# EasyGrafana 1.23.0
+# EasyGrafana 1.23.1
 
 [简体中文](README.md) | **English**
 
@@ -6,7 +6,7 @@ A Chrome / Edge extension for Grafana Explore queries, selected-text actions, an
 
 ## 1. Install the extension
 
-1. Get the [published ZIP](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip) or the current package from the maintainer. This guide describes 1.23.0; check the installed version on the extensions page.
+1. Get the [published ZIP](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip) or the current package from the maintainer. This guide describes 1.23.1; check the installed version on the extensions page.
 2. Extract it into a permanent `EasyGrafana` folder and keep that folder.
 3. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge), enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`.
 4. Refresh Grafana Explore. Allow access to the Grafana sites where you use the extension if prompted. Disable any older duplicate copy.
@@ -109,7 +109,7 @@ Older bridge installations need one installer run to migrate. Later business-mod
 | No code evidence | Check the project directory and source version; missing evidence is not proof |
 | Old UI after updating | Verify the loaded folder, reload the extension and refresh Grafana |
 
-## 1.23.0: In-page AI analysis and local bridge
+## 1.23.1: In-page AI analysis and local bridge
 
 - Analyze selected text from the selection toolbar, including multiline and long log excerpts.
 - Choose log-only API analysis, API analysis with local code, or local Codex; view answers and follow-ups inside Grafana.
