@@ -1,0 +1,9 @@
+{
+  "protocol": 1,
+  "version": "1.23.0",
+  "files": {
+    "codex-host.cjs": "bfae600c46ac24e02965427dde40c80005d7e03e9319959a7bdaa6372619ecc2",
+    "code-context.cjs": "af9d5e6ecd9811f52e8b04f531a78c898362d1f97304fd1ed752e3cd3ce19b83",
+    "directory-picker.cjs": "4a6f91e1502f48dd2a791d7f7f655d3df7d8a57a5a4e0890c02698c2711d19ec"
+  }
+}

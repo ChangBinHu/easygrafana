@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>EasyGrafana · 模型 API 设置</title>
+<style>body{max-width:700px;margin:40px auto;padding:0 24px;font:16px/1.7 system-ui;color:#233951}label{display:block;margin-top:18px}input{display:block;box-sizing:border-box;width:100%;padding:10px;font:inherit}button{padding:9px 18px;margin:20px 10px 0 0;cursor:pointer}small{color:#586879}#status{white-space:pre-wrap}</style>
+<h1>模型 API 设置</h1>
+<p>使用兼容 OpenAI Chat Completions 的服务。选择“模型 API”分析时无需安装本机桥接，也不使用 Codex 登录或额度。</p>
+<form id="settings">
+<label for="baseUrl">服务地址</label><input id="baseUrl" type="url" required placeholder="https://api.example.com/v1" autocomplete="off">
+<small>填写 API 基础地址或完整 /chat/completions 地址。仅支持 HTTPS，本机 localhost / 127.0.0.1 可使用 HTTP。</small>
+<label for="model">模型名</label><input id="model" required placeholder="sample-model" maxlength="200" autocomplete="off">
+<label for="apiKey">SK / API Key</label><input id="apiKey" type="password" placeholder="填写服务提供方的 API Key" maxlength="4096" autocomplete="off" spellcheck="false">
+<small>密钥只保存在本机扩展存储，不参与浏览器同步；并非加密保险箱。已保存时留空可保留密钥；更换服务地址需重新填写。</small>
+<p>点击分析前请确认目标服务并脱敏日志。日志、查询和追问上下文会发送到该服务，按该服务的政策处理并可能产生费用。扩展不保存日志和回答。</p>
+<button id="save" type="submit">保存配置</button><button id="remove" type="button">删除配置和密钥</button>
+</form><p id="status" role="status" aria-live="polite"></p>
+<script src="model-api.js"></script><script src="options.js"></script></html>

@@ -1,32 +1,122 @@
-# EasyGrafana 1.14.0
+# EasyGrafana 1.23.0
 
 [简体中文](README.md) | **English**
 
-A Chrome / Edge extension that automatically detects Grafana Explore and lets you switch between simple and advanced log queries.
+A Chrome / Edge extension for Grafana Explore queries, selected-text actions, and in-page AI analysis with follow-up questions. UI labels are currently in Chinese.
 
-This is the English documentation. The extension interface currently uses Chinese labels.
+## 1. Install the extension
 
-## Analyze logs with the local Codex desktop app
+1. Get the [published ZIP](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip) or the current package from the maintainer. This guide describes 1.23.0; check the installed version on the extensions page.
+2. Extract it into a permanent `EasyGrafana` folder and keep that folder.
+3. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge), enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`.
+4. Refresh Grafana Explore. Allow access to the Grafana sites where you use the extension if prompted. Disable any older duplicate copy.
 
-Use **分析重点** to describe what to investigate, such as timeout causes, retries, or the error timeline. Opening or copying includes this focus together with the currently edited log context. Leave it blank for the default analysis. The focus is not persisted.
+Installing the extension and using query features require neither Node.js nor Codex. Choose one of the AI setups below.
 
-Click **用 Codex 分析** in the query bar. Selected log text takes priority; otherwise the extension collects currently rendered log rows. Review, redact, and edit the analysis prompt, page query, and time range before opening Codex. Unrendered virtualized rows are excluded. Input beyond 100,000 characters is explicitly marked as truncated.
+## 2. Choose an analysis setup
 
-Click **打开 Codex** to open the installed desktop app. Short prompts are prefilled in a new conversation. Long prompts also retain the entire preview in the launch URL for automatic prefill, with a clipboard backup. Check the Codex composer before sending. If your desktop version does not prefill, paste the backup with ⌘V / Ctrl+V. Exceeding the extension’s conservative encoded URL budget produces an explicit error rather than silently dropping context. A fallback link appears if launching throws or the page still has focus after a short delay; browsers cannot reliably confirm that an external app opened. Expand **项目目录配置** to save a local project root. A unique exact `app="name"` label resolves to root/name. Edit the path and click **记住此 app 的指定路径** to save a per-app override; **恢复根目录匹配** removes it. Overrides take priority. Regex, multiple apps, or unrecognized selectors require a manual path. Paths are stored only in local extension storage, without cloud sync or filesystem existence checks. Logs are not saved. Nothing is submitted automatically; sending in Codex shares the content with the selected model. Your browser may ask to open an external application.
+| Setup | Account and quota | Local requirements | Input |
+| --- | --- | --- | --- |
+| API key, logs only | Your API endpoint, model and key; provider quota | No bridge, Node.js or Codex | Selected text or rendered logs |
+| API key with code | Your API endpoint, model and key; provider quota | Node.js 18+, bridge; the current installer also requires a compatible Codex CLI | Logs and relevant local source excerpts |
+| Local Codex | Your Codex login and quota; no API key | Node.js 18+, compatible Codex CLI, bridge | Logs only; no project source access |
 
-If launching or prefilling is unsupported, use **复制分析内容** and paste manually in Codex. This feature does not change or execute Grafana queries. The page query may differ from displayed results if edits have not been run.
+The bridge installer supports Chrome / Edge on **macOS and Linux**, not Windows. Log-only API analysis does not need the bridge.
 
-## Install in three steps
+### A. API key: logs only
 
-No developer tools or terminal commands required.
+1. Open the extension popup → **模型 API 设置（SK）**.
+2. Save the service URL, model name and API key; grant access to that service.
+3. In Grafana, open **AI 分析**, select **模型 API（SK）**, and click **刷新配置** to verify the destination and model.
+4. **Uncheck 结合本机项目代码**. This option defaults to checked each time a dialog opens, so uncheck it for log-only analysis.
+5. Review/redact the logs, then click **直接分析**.
 
-1. **Download and extract**: [Download EasyGrafana.zip](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip). Extract it into a permanent folder named `EasyGrafana`.
-2. **Open the extensions page**: Enter `chrome://extensions` in the address bar (`edge://extensions` for Edge) and turn on **Developer mode**.
-3. **Select the folder**: Click **Load unpacked**, select the `EasyGrafana` folder containing `manifest.json`, then refresh your Grafana page.
+The endpoint must support OpenAI-compatible **Chat Completions**, such as `https://api.example.com/v1` or a full `/chat/completions` URL. Responses-only and Anthropic Messages endpoints are unsupported. Use the provider's model name. HTTPS is required except on localhost / 127.0.0.1.
 
-Keep the installation folder after loading the extension. Disable any older copy first to avoid running two copies. If the browser asks for site access, allow it on the Grafana sites where you want to use the extension.
+Keys stay in local extension storage, without browser sync, and are not shown in Grafana. Storage is not an encrypted vault. Logs and follow-ups go to the configured provider. Changing the URL requires re-entering the key; credentials can be removed in settings.
 
-**Updating**: Download and extract the latest files, replace the files in your original installation folder, click **⟳ Reload** on the EasyGrafana card in the extensions page, then refresh Grafana.
+### B. API key with local code
+
+1. Configure the API as above.
+2. Install the bridge using the instructions below. **The shared installer currently requires a compatible Codex CLI, even for this setup. Code retrieval does not require a Codex login or consume Codex quota.**
+3. Select **模型 API（SK）** and keep **结合本机项目代码** checked.
+4. Expand **本机项目目录**. Choose a root directory to match a subfolder by the query's app label, or choose the specific project directory directly. Confirm it contains the intended source.
+5. Review the logs and API destination, then click **直接分析**. Source evidence and the answer appear in the dialog; follow-ups are available below.
+
+System-picker and recent-list selections save automatically and are restored next time. Roots are shared locally; project choices are stored per app, with a separate fallback for unidentified apps. Manually edited roots save on blur; use **记住此 app 的指定路径** for a manually entered project override. The section's collapsed state is remembered.
+
+Click a directory input to filter up to 12 recent paths. Arrow keys and Enter select; × removes a record and matching current settings, **not the actual folder**. Records are not synced. Linux's system picker requires `/usr/bin/zenity` and a desktop session; manual absolute paths remain available.
+
+The bridge retrieves read-only excerpts by filenames, lines and identifiers. The extension sends excerpts to the API provider; the key is never sent to the bridge. Evidence includes relative paths, line numbers and SHA256. Follow-ups retrieve code again; directory or code-option changes require a fresh analysis.
+
+Retrieval is bounded: 10,000 entries, 600 source files, 8 MiB scanned, 256 KiB per file, and up to 12 excerpts / 48,000 characters. Hidden files, common dependency/build folders, credential/config files, symlinks and hardlinks are excluded; suspected credential lines are redacted, but arbitrary source may still contain sensitive data. This is not a complete call graph or proof of deployed behavior. Missing evidence and limits are reported; bridge failures do not silently fall back to logs only.
+
+### C. Local Codex
+
+1. Install Node.js 18+ and a compatible Codex CLI: `npm install -g @openai/codex`.
+2. Run `codex login` and sign in with your own account, or reuse your existing login.
+3. Install the bridge below and refresh Grafana.
+4. Open **AI 分析**, select **本机 Codex（复用登录）**, review the logs, and click **直接分析**.
+
+Answers appear in Grafana without opening Codex or configuring an API key. Model processing is normally remote and uses your own Codex quota. **This mode analyzes logs only; the project path is not used for direct analysis and source files are not read.** Only the explicit **打开 Codex（备用）** fallback opens the desktop app using its directory settings.
+
+### Install the local bridge once
+
+Only setups B and C need this step. Load the extension first and prepare Node.js 18+ plus a compatible Codex CLI. The installer checks compatibility; if missing or outdated, run `npm install -g @openai/codex` and retry. Dependencies are not downloaded automatically and the installer does not sign in for you.
+
+1. Open **the same extension folder loaded by the browser**.
+2. On macOS, double-click **Install-Codex-Bridge.command**. On Linux, run **install-codex-bridge.sh**, using “Run in terminal” if offered.
+3. The installer detects the extension ID and dependencies and registers the bridge. Refresh Grafana after it reports success.
+
+Administrator privileges are unnecessary. If the script opens as text, run the corresponding command in that folder:
+
+```sh
+# macOS
+bash Install-Codex-Bridge.command
+# Linux
+bash install-codex-bridge.sh
+```
+
+A Codex login notice after successful installation does not block API code retrieval. Local Codex analysis does require `codex login`. For explicit extension IDs or custom paths, see [bridge details](native/README.md).
+
+## 3. Analyze and follow up
+
+- Select log text and click the floating **AI 分析** button to include only that selection, with query/time context. Multiline and long selections work; complete JSON selections retain the automatic JSON viewer.
+- The query-bar **AI 分析** button prioritizes selected log text, otherwise collecting currently rendered rows. Unloaded or virtualized rows are excluded.
+- Opening the dialog sends nothing. Inputs above 100,000 characters show a truncation notice. Review/redact the preview and destination, optionally enter a focus, then click **直接分析**. An edited query may not match displayed logs until executed.
+- Use **继续追问 → 继续分析** for additional questions or redacted logs. Follow-ups carry submitted context and completed answers; API code mode retrieves code again. Changes to the original input, focus, model configuration or directory require **重新分析**.
+- The provider and saved project settings are remembered. Logs, answers and conversations are not saved in extension settings. Closing stops the task and clears the conversation; copy results to retain them. Failures can be retried manually; there is no automatic provider fallback.
+
+AI analysis does not modify/execute Grafana queries, commands in logs, project scripts or model tools.
+
+## Updating
+
+1. Replace files in the **original extension folder** with the new ZIP contents; keep the folder in place.
+2. Click **Reload** on the extension management page, then refresh Grafana.
+3. After installing the new bridge bootstrap once, the next Codex, code-retrieval or folder-picker operation checks for bridge updates. Hash validation and startup checks must pass before switching. Failures keep the old version, show a warning and retry at the next connection.
+
+Older bridge installations need one installer run to migrate. Later business-module updates do not need repeated installation. Moving the extension, changing its ID, changing Node/Codex paths or a future bootstrap protocol upgrade still requires the installer. Auto-update currently supports same-folder unpacked installs, not store version-folder migration.
+
+## Troubleshooting
+
+| Symptom | Action |
+| --- | --- |
+| API not configured | Save the URL/model/key in extension settings, then click 刷新配置 |
+| Log-only mode asks for a bridge or directory | Uncheck 结合本机项目代码 |
+| Bridge unavailable | Run the installer from the browser-loaded folder; check ID/browser and refresh Grafana |
+| Missing or outdated Node/Codex | Follow installer instructions and rerun it |
+| Codex login expired | Run codex login and retry |
+| No code evidence | Check the project directory and source version; missing evidence is not proof |
+| Old UI after updating | Verify the loaded folder, reload the extension and refresh Grafana |
+
+## 1.23.0: In-page AI analysis and local bridge
+
+- Analyze selected text from the selection toolbar, including multiline and long log excerpts.
+- Choose log-only API analysis, API analysis with local code, or local Codex; view answers and follow-ups inside Grafana.
+- Install the native bridge once and update it from the same extension folder. Older installations need one migration; failed update validation retains the previous release.
+- System folder selection, recent paths, automatic saving, per-app project restoration and remembered collapsed state.
+- Rewritten Chinese/English installation instructions distinguish dependencies, accounts, quota and platform limits.
+- Validation: 167 local tests passed; Chrome/Grafana checks covered selection entry, input scope and restored settings. Successful native upgrades were checked live; failed-update retention was tested in isolation. Linux desktop UI was not tested live.
 
 ## Automatic activation
 

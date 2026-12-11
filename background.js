@@ -1,5 +1,19 @@
 'use strict';
-importScripts('history.js');
+importScripts('history.js','model-api.js','native-relay.js');
+chrome.runtime.onMessage.addListener((request,sender,respond)=>{
+  if(!['easygrafana-api-info','easygrafana-open-settings'].includes(request?.type))return;
+  try{const url=new URL(sender.url);if(sender.id!==chrome.runtime.id || !sender.tab || sender.frameId!==0 || !/^https?:$/.test(url.protocol) || !/\/explore\/?$/.test(url.pathname))return;}catch{return;}
+  if(request.type==='easygrafana-open-settings'){
+    chrome.runtime.openOptionsPage().then(()=>respond({ok:true}),()=>respond({error:'无法打开设置页。'}));
+  }else{
+    const A=globalThis.EasyGrafanaModelApi;
+    chrome.storage.local.get(A.CONFIG_KEY).then(data=>{
+      try{const c=A.normalize(data[A.CONFIG_KEY]);respond({configured:true,endpoint:c.endpoint,model:c.model,revision:c.revision});}
+      catch{respond({configured:false});}
+    },()=>respond({configured:false}));
+  }
+  return true;
+});
 // Serialize read/modify/write across tabs to keep frequency counts accurate.
 let queue = Promise.resolve();
 chrome.runtime.onMessage.addListener((request,sender,respond) => {

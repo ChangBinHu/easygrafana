@@ -79,7 +79,7 @@
             <div id="advancedFields" hidden><label for="raw">原始检索条件</label><textarea id="raw" spellcheck="false" aria-describedby="advancedHint status" placeholder='grep 请求ID | grep -v debug'></textarea><p class="hint" id="advancedHint">只编辑检索条件，环境沿用页面设置 · Enter 换行 · Ctrl / ⌘ + Enter 搜索</p></div>
             <div class="preview-label">将执行的查询</div><pre id="preview" aria-label="查询预览"></pre>
             <p class="status" id="status" role="status" aria-live="polite"></p>
-            <div class="actions"><button id="codexAnalyze" type="button" title="预览日志并交给本机 Codex 桌面应用">用 Codex 分析</button><button id="copyLogs" type="button" title="复制当前页面已渲染的日志正文；不含未加载的日志">复制页面日志</button><button class="secondary" id="copy" type="button">复制查询</button><button class="primary" id="search" type="submit">搜索 ↵</button></div>
+            <div class="actions"><button id="codexAnalyze" type="button" title="使用本机 Codex 或模型 API 分析日志，在当前页面查看结果">AI 分析</button><button id="copyLogs" type="button" title="复制当前页面已渲染的日志正文；不含未加载的日志">复制页面日志</button><button class="secondary" id="copy" type="button">复制查询</button><button class="primary" id="search" type="submit">搜索 ↵</button></div>
             <details><summary>查询预览与说明</summary><pre id="inlinePreview"></pre><p id="selector"></p><p id="pipeline"></p><p>自动识别 Loki / grep 日志数据源；查询范围以地址栏为准。多查询时仅修改当前选中项。复杂表达式无法转换时保留高级原文。</p><p id="historyStatus"></p><button class="secondary" id="restore" type="button">重新读取当前查询</button></details>
           </form>
         </section>
@@ -483,16 +483,18 @@
     };
     document.addEventListener('click',guardRun,true);
     $('#codexAnalyze').addEventListener('mousedown',event => event.preventDefault());
-    $('#codexAnalyze').addEventListener('click',() => {
+    function analyzeSelection(text) {
       try {
         const C = globalThis.EasyGrafanaCodex;
-        const selected = C.selectedLogs(document);
+        const selected = typeof text === 'string' ? text : C.selectedLogs(document);
         const logs = selected ? {text:selected} : globalThis.EasyGrafanaLogCopy.collect(document);
         const current = Q.targets(location.href).find(item => item.id === targetId);
         C.show(document,{text:logs.text,source:selected ? '选中日志' : `当前已渲染的 ${logs.count} 条日志`,
           query:current?.raw,selector:current?.selector,from:current?.from,to:current?.to});
-      } catch(error) { message(error.message,true); }
-    });
+        return true;
+      } catch(error) { message(error.message,true); return error.message; }
+    }
+    $('#codexAnalyze').addEventListener('click',() => analyzeSelection());
     $('#copyLogs').addEventListener('click',async () => {
       const button = $('#copyLogs'); button.disabled = true;
       try {
@@ -549,7 +551,7 @@
         return true;
       } catch (error) { message(error.message,true); return error.message; }
     }
-    return {host,syncURL,open,place,restoreNative,addSelection};
+    return {host,syncURL,open,place,restoreNative,addSelection,analyzeSelection};
   }
 
   function syncPage() {
@@ -588,7 +590,8 @@
       if ([selection.anchorNode,selection.focusNode].some(node => parent(node)?.closest(ignored))) return;
       diagnose('selected');
       const value = selection.toString();
-      if (!value.trim() || value.length > 2000 || /[\r\n]/u.test(value) || globalThis.EasyGrafanaJSON?.formatSelection(value) !== null) return;
+      if (!value.trim() || globalThis.EasyGrafanaJSON?.formatSelection(value) !== null) return;
+      const searchable = value.length <= 2000 && !/[\r\n]/u.test(value);
       diagnose('plain-text');
       const rect = selection.getRangeAt(0).getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -597,12 +600,17 @@
       host.style.cssText = 'position:fixed;z-index:2147483646;max-width:calc(100vw - 16px)';
       const shadow = host.attachShadow({mode:'open'});
       shadow.innerHTML = `<style>.actions{display:flex;gap:4px;flex-wrap:wrap}button{font:13px/20px system-ui;color:#edf4ff;background:#1d65b5;border:1px solid #579cff;border-radius:5px;padding:5px 12px;box-shadow:0 3px 12px #0006;cursor:pointer}button:focus-visible{outline:2px solid #fff}p{max-width:280px;margin:4px 0;padding:6px;background:#181b1f;color:#ffb7b7;font:12px/1.5 system-ui}</style><div class="actions"><button id="append" type="button" title="追加关键词并立即搜索">＋ 加入搜索</button><button id="replace" type="button" title="替换当前查询的全部关键词并立即搜索">替换搜索</button><button id="exclude" type="button" title="追加排除条件并立即搜索">排除搜索</button></div><p role="status" hidden></p>`;
-      for (const action of ['append','replace','exclude']) {
+      const analyze = document.createElement('button');
+      analyze.id = 'analyzeSelection'; analyze.type = 'button'; analyze.textContent = 'AI 分析';
+      analyze.title = '仅分析选中的内容，打开后可编辑并直接分析';
+      shadow.querySelector('.actions').append(analyze);
+      for (const action of ['append','replace','exclude','analyzeSelection']) {
         const button = shadow.querySelector('#' + action);
+        button.hidden = action !== 'analyzeSelection' && !searchable;
         button.addEventListener('pointerdown',e => e.preventDefault());
         button.addEventListener('click',() => {
           if (!recognizedPage() || sourceURL !== location.href) { hide(); return; }
-          const result = mounted.addSelection(text,action === 'replace',action === 'exclude');
+          const result = action === 'analyzeSelection' ? mounted.analyzeSelection(text) : mounted.addSelection(text,action === 'replace',action === 'exclude');
           if (result === true) { hide(); window.getSelection()?.removeAllRanges(); }
           else { const status = shadow.querySelector('p'); status.hidden = false; status.textContent = result; position(rect); }
         });
