@@ -19,6 +19,21 @@ These steps use Chrome. Skip step 3 for log-only API analysis; API code context 
 | API with code | Configure the API and install the bridge; choose 模型 API（SK）, keep 结合本机项目代码 checked, and choose the correct source directory |
 | Local Codex | Install the bridge and sign in to your own Codex account; choose 本机 Codex（复用登录）; no API key is needed and only logs are analyzed |
 
+### macOS says the installer cannot be verified or was not opened
+
+The current `Install-Codex-Bridge.command` is not signed or notarized by Apple. macOS may block the downloaded file because it cannot verify whether it contains malware; the installer has not run yet. Only proceed if you have verified that the file came from this project's GitHub Release and has not been modified:
+
+1. Click **Done** in the warning, rather than **Move to Trash**.
+2. Open **System Settings → Privacy & Security**, scroll down, and locate the blocked `Install-Codex-Bridge.command` notice.
+3. Click **Open Anyway**, verify the filename, personally confirm or authenticate as requested, and click **Open**.
+4. Wait for a successful installation message in Terminal, press Enter to exit, and refresh Grafana.
+
+If **Open Anyway** is missing, try opening the script again to trigger the warning, then return to Privacy & Security. If organization policy prevents an exception, contact your administrator. Stop if the warning identifies detected malware or tampering; these steps are not intended for those warnings.
+
+This grants an exception for the individual file. **Do not disable Gatekeeper or system-wide security**, or remove quarantine attributes in bulk. See [Apple: Safely open apps on your Mac](https://support.apple.com/en-us/102445).
+
+### The file opens as text
+
 If the `.command` file opens as text, right-click the extension folder in Finder and choose **Services → New Terminal at Folder** (wording varies by system language), then run:
 
 ```bash

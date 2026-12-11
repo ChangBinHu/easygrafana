@@ -14,7 +14,11 @@ EasyGrafana 的“直接分析”通过 Native Messaging 调用本机 Codex CLI�
 
 已有依赖和登录时以上流程即可完成。安装器不会自动下载依赖，也不会代替本人登录：缺少 Node.js 18+ 时提示安装；缺少/过旧的 Codex CLI 时提示 `npm install -g @openai/codex`；尚未确认登录时先完成桥接安装，再提示本人运行 `codex login`。只使用 Codex 的登录状态检查，不读取或复制凭据内容，不发送模型请求。
 
-macOS 可能根据文件来源要求确认打开脚本，Linux 是否支持双击取决于文件管理器；不保证所有系统都能无提示运行。若脚本被当作文本打开，可在该文件夹的终端执行 `bash Install-Codex-Bridge.command` 或 `bash install-codex-bridge.sh`。不需要管理员权限。
+macOS 安装脚本目前未经 Apple 签名和公证，下载后可能出现“未打开”或“Apple 无法验证”的提示，此时安装尚未执行。确认文件来自本项目 GitHub Release 且未被修改后：点击「完成」→「系统设置 → 隐私与安全性」→ 找到该脚本被阻止的提示 →「仍要打开」→ 核对文件名并由本人完成系统确认 → 等终端安装成功后刷新 Grafana。未出现放行入口时，可再次尝试打开脚本后回到设置检查。
+
+只为这个文件添加例外，不要关闭 Gatekeeper 或系统整体安全保护，也不要批量移除下载隔离属性。若提示已检测到恶意软件或文件被篡改，应停止安装；组织策略不允许放行时联系管理员。参见 [Apple 官方说明](https://support.apple.com/zh-cn/102445) 和 [Mac 安装指南](../README.md)。
+
+Linux 是否支持双击取决于文件管理器。若脚本被当作文本打开，可在该文件夹的终端执行 `bash Install-Codex-Bridge.command` 或 `bash install-codex-bridge.sh`。桥接写入当前用户目录，不需要管理员权限；macOS 安全确认可能要求身份验证。
 
 自动 ID 适用于从同目录加载的未打包扩展；存在 `manifest.key` 时按公钥计算。不要从另一份副本运行安装器。移动目录后重新安装。浏览器商店版、特殊加载路径或 ID 不匹配时使用下方的明确 ID 备用方式。
 
