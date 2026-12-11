@@ -1,4 +1,4 @@
-# EasyGrafana 1.23.1
+# EasyGrafana 1.23.2
 
 **简体中文** | [English](README.en.md)
 
@@ -44,7 +44,7 @@ bash Install-Codex-Bridge.command
 
 ## 第一步：安装浏览器扩展
 
-1. 获取扩展 ZIP：[已发布版本](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip)，或使用维护者提供的当前版本安装包。本文对应 1.23.1；下载后可在扩展管理页核对版本。
+1. 获取扩展 ZIP：[已发布版本](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip)，或使用维护者提供的当前版本安装包。本文对应 1.23.2；下载后可在扩展管理页核对版本。
 2. 解压到固定的 `EasyGrafana` 文件夹，保留此文件夹。
 3. Chrome 打开 `chrome://extensions`；Edge 打开 `edge://extensions`。开启「开发者模式」，点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的文件夹。
 4. 刷新 Grafana Explore 日志页。如浏览器询问网站访问权限，允许在需要使用的 Grafana 站点运行。已有另一份旧扩展时，先禁用旧副本，避免重复运行。
@@ -146,6 +146,13 @@ AI 分析不会修改或执行 Grafana 查询，也不会执行日志中的命�
 | Codex 登录失效 | 运行 `codex login`，完成后重试 |
 | 没有代码证据 | 核对本次项目目录和源码版本；检索范围有限，缺少证据不能当作已验证结论 |
 | 更新后界面没有变化 | 核对浏览器加载目录，在扩展管理页重新加载，并刷新 Grafana |
+
+## 1.23.2：API 地址与分析弹窗修复
+
+- 修复仅填写服务域名时，实际请求地址多出一个斜杠的问题；保留完整接口路径和带前缀的基础地址。
+- 选择目录的等待、失败和取消状态直接显示在对应按钮下方；连接失败时提供桥接安装步骤，避免提示藏在弹窗底部。
+- 关闭按钮固定在分析弹窗底部，正文独立滚动，滚动查看日志、配置和结果时仍可关闭。
+- 验证：169 项自动化回归通过。真实页面已确认地址修复后不再返回原先的 404；因模型服务额度不足返回 429，本轮未验证成功生成回答。
 
 ## 1.23.1：页面内 AI 分析与本机桥接
 

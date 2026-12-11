@@ -370,3 +370,20 @@ test('bridge update warning remains visible after a successful directory selecti
  runtime.ports[0].message({type:'directory',path:'/example/projects'});
  assert.equal(h.nodes.get('#projectRoot').value,'/example/projects');assert.equal(h.nodes.get('#bridgeStatus').hidden,false);assert.match(h.nodes.get('#bridgeStatus').textContent,/保留旧版/);
 });
+
+
+test('directory failures show installation instructions beside either picker and clear on retry',async()=>{
+ for(const button of ['pickRoot','pickPath']) {
+  const h=dialogHarness(),runtime=analysisRuntime();await C.show(h.doc,{text:'logs',runtime,storage:configStore()}).ready;
+  h.nodes.get('#'+button).onclick({isTrusted:true});
+  const label=h.nodes.get('#'+button+'Status');
+  assert.equal(label.hidden,false);assert.match(label.textContent,/正在打开/);
+  runtime.ports[0].message({type:'error',message:'无法连接本机桥接'});
+  assert.match(label.textContent,/无法连接/);assert.match(label.textContent,/Install-Codex-Bridge.command/);
+  assert.match(label.textContent,/安装成功/);assert.equal(h.nodes.get('#'+button).disabled,false);
+  h.nodes.get('#'+button).onclick({isTrusted:true});assert.doesNotMatch(label.textContent,/安装成功/);
+  runtime.ports[1].message({type:'cancelled'});assert.match(label.textContent,/已取消/);assert.doesNotMatch(label.textContent,/安装成功/);
+  h.nodes.get('#'+button).onclick({isTrusted:true});runtime.ports[2].disconnected();
+  assert.match(label.textContent,/未能连接本机桥接/);assert.match(label.textContent,/安装成功/);
+ }
+});

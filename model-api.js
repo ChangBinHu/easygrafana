@@ -8,8 +8,8 @@
       throw Error('服务地址需使用 HTTPS（本机 localhost / 127.0.0.1 可用 HTTP），不能包含账号、参数或片段。');
     if(typeof c.model!=='string' || !c.model.trim() || c.model.length>200 || /[\x00-\x1f]/.test(c.model)) throw Error('请填写有效模型名。');
     if(typeof c.apiKey!=='string' || !c.apiKey.trim() || c.apiKey.length>4096 || /[\x00-\x20\x7f]/.test(c.apiKey.trim())) throw Error('请填写有效 SK / API Key。');
-    url.pathname=url.pathname.replace(/\/+$/,'');
-    if(!url.pathname.endsWith('/chat/completions')) url.pathname+='/chat/completions';
+    const basePath=url.pathname.replace(/\/+$/,'');
+    url.pathname=basePath.endsWith('/chat/completions')?basePath:basePath+'/chat/completions';
     return {endpoint:url.href,origin:url.origin,model:c.model.trim(),apiKey:c.apiKey.trim(),revision:c.revision};
   }
   async function analyze(config,prompt,options={}){

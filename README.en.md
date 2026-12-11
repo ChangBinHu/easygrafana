@@ -1,4 +1,4 @@
-# EasyGrafana 1.23.1
+# EasyGrafana 1.23.2
 
 [简体中文](README.md) | **English**
 
@@ -44,7 +44,7 @@ The installer detects the extension ID automatically. Refresh Grafana after inst
 
 ## 1. Install the extension
 
-1. Get the [published ZIP](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip) or the current package from the maintainer. This guide describes 1.23.1; check the installed version on the extensions page.
+1. Get the [published ZIP](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip) or the current package from the maintainer. This guide describes 1.23.2; check the installed version on the extensions page.
 2. Extract it into a permanent `EasyGrafana` folder and keep that folder.
 3. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge), enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`.
 4. Refresh Grafana Explore. Allow access to the Grafana sites where you use the extension if prompted. Disable any older duplicate copy.
@@ -146,6 +146,13 @@ Older bridge installations need one installer run to migrate. Later business-mod
 | Codex login expired | Run codex login and retry |
 | No code evidence | Check the project directory and source version; missing evidence is not proof |
 | Old UI after updating | Verify the loaded folder, reload the extension and refresh Grafana |
+
+## 1.23.2: API endpoint and analysis dialog fixes
+
+- Fix the extra slash in requests when the configured base URL is a bare service origin; retain explicit endpoints and prefixed base paths.
+- Show folder-picker progress, errors and cancellation beside the relevant button, with bridge installation instructions on connection failures.
+- Keep Close visible at the bottom of the analysis dialog while its content scrolls independently.
+- Validation: 169 automated tests passed. Live checks confirmed the corrected endpoint no longer returned the original 404. The provider returned 429 due to insufficient quota; a successful model answer was not verified in this run.
 
 ## 1.23.1: In-page AI analysis and local bridge
 

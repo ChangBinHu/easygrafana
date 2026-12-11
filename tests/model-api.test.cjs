@@ -34,3 +34,8 @@ test('API cancellation propagates to fetch and output sizes are bounded',async()
   await assert.rejects(()=>A.analyze(config,'logs',{signal:controller.signal,fetch:async(url,init)=>{assert.equal(init.signal,controller.signal);throw new DOMException('aborted','AbortError');}}));
   await assert.rejects(()=>A.analyze(config,'logs',{fetch:async()=>new Response('x'.repeat(1100000))}),/过长/);
 });
+
+test('bare service origins append the endpoint without a double slash',()=>{
+ for(const baseUrl of ['https://api.example.com','https://api.example.com/','https://api.example.com///'])
+  assert.equal(A.normalize({...config,baseUrl}).endpoint,'https://api.example.com/chat/completions');
+});

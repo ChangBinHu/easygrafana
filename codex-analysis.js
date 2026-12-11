@@ -77,12 +77,13 @@
     const host=doc.createElement('div'); host.id='easygrafana-codex-preview';
     const shadow=host.attachShadow({mode:'open'});
     shadow.innerHTML=`<style>
-      dialog{width:min(780px,90vw);max-height:85vh;box-sizing:border-box;border:1px solid #687589;border-radius:8px;background:#161b22;color:#e6edf3;padding:20px;font:14px/1.6 system-ui}
+      dialog{width:min(780px,90vw);max-height:85vh;box-sizing:border-box;border:1px solid #687589;border-radius:8px;background:#161b22;color:#e6edf3;padding:0;overflow:hidden;font:14px/1.6 system-ui}
+      dialog[open]{display:flex;flex-direction:column}.analysis-content{min-height:0;overflow-y:auto;padding:20px;overscroll-behavior:contain}footer.close-footer{flex:none;justify-content:flex-end;margin:0;padding:12px 20px;background:#161b22;border-top:1px solid #687589}
       dialog::backdrop{background:#0008}h2{margin:0 0 8px}textarea,input{box-sizing:border-box;width:100%;background:#0d1117;color:inherit;border:1px solid #687589;border-radius:4px;padding:8px;font:13px/1.5 monospace}textarea{height:40vh;resize:vertical}button,a{font:inherit;border:1px solid #687589;border-radius:4px;padding:6px 12px;background:#21262d;color:inherit;cursor:pointer}footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}p{margin:8px 0}#status{white-space:pre-wrap}label{display:block}
       #focus,#question{height:84px;min-height:64px}#focusHint,#followupHint{font-size:12px;color:#aebac8}#result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto;background:#0d1117;padding:12px;border:1px solid #687589;border-radius:4px;font:14px/1.7 system-ui}#analyze,#followup{background:#235b94}button:disabled{opacity:.5;cursor:default}#setupCommand{white-space:pre-wrap;overflow-wrap:anywhere}#prompt{height:25vh}
       select{background:#21262d;color:inherit;padding:8px;border:1px solid #687589;border-radius:4px}#apiInfo{overflow-wrap:anywhere}
       .directory-field{position:relative}.directory-list{position:absolute;top:100%;left:0;right:0;z-index:2;max-height:180px;overflow:auto;background:#21262d;border:1px solid #687589;border-radius:4px;box-shadow:0 4px 12px #0008}.directory-list[hidden]{display:none}.directory-list button{display:block;width:100%;text-align:left;border:0;border-radius:0;overflow-wrap:anywhere}.directory-row{display:flex;align-items:center}.directory-row:hover,.directory-row[aria-selected="true"]{background:#235b94}.directory-list .directory-choice{flex:1;min-width:0;background:transparent}.directory-list .directory-remove{width:36px;flex:none;padding:6px;background:transparent;text-align:center}.directory-list .directory-remove:hover{background:#9c3232}.directory-list p{padding:0 8px;color:#aebac8}
-      </style><dialog aria-labelledby="title"><h2 id="title">AI 分析</h2>
+      </style><dialog aria-labelledby="title"><div class="analysis-content"><h2 id="title">AI 分析</h2>
       <p>先检查、编辑或脱敏下面的内容。点击“直接分析”会将内容发送到所选模型服务，结果显示在这里。</p>
       <label for="provider">分析方式</label><select id="provider"><option value="codex">本机 Codex（复用登录）</option><option value="api">模型 API（SK）</option></select>
       <p id="providerHint">会记住本机最后选择的分析方式，下次打开时默认使用。</p>
@@ -91,10 +92,10 @@
       <label for="prompt">分析内容（可编辑）</label><textarea id="prompt" spellcheck="false"></textarea>
       <details id="projectConfig"><summary id="projectSummary">打开 Codex 的备用配置</summary>
       <label for="projectRoot">统一项目根目录</label><div class="directory-field"><input id="projectRoot" autocomplete="off" placeholder="填写本机项目根目录" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="recentRoots" aria-haspopup="listbox"><div id="recentRoots" class="directory-list" role="listbox" aria-label="最近使用的根目录" hidden></div></div>
-      <button id="pickRoot" type="button">选择目录</button>
+      <button id="pickRoot" type="button">选择目录</button><p id="pickRootStatus" role="status" aria-live="polite" hidden style="white-space:pre-wrap"></p>
       <p id="projectInfo" role="status"></p>
       <label for="path">本次项目目录（结合代码分析时必填）</label><div class="directory-field"><input id="path" autocomplete="off" placeholder="填写项目绝对路径" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="recentPaths" aria-haspopup="listbox"><div id="recentPaths" class="directory-list" role="listbox" aria-label="最近使用的项目目录" hidden></div></div>
-      <button id="pickPath" type="button">选择目录</button>
+      <button id="pickPath" type="button">选择目录</button><p id="pickPathStatus" role="status" aria-live="polite" hidden style="white-space:pre-wrap"></p>
       <button id="saveOverride" type="button">记住此 app 的指定路径</button><button id="clearOverride" type="button">恢复根目录匹配</button></details>
       <label for="focus">分析重点（可选）</label><textarea id="focus" spellcheck="false" aria-describedby="focusHint" placeholder="例如：为什么请求超时？重点检查重试过程和异常发生顺序。"></textarea>
       <p id="focusHint">分析、打开或复制时会包含本次分析重点；留空按默认方式分析。日志与结果不会保存到扩展设置。</p>
@@ -106,7 +107,7 @@
       <p id="followupHint">会携带本次已发送的日志和历史问答。可连续追问；关闭弹窗后清除对话。修改上方日志或分析重点后，请点击“重新分析”开始新对话。</p>
       <button id="followup" type="button" disabled>继续分析</button><button id="cancelFollowup" type="button" hidden>取消追问</button>
       <p id="followupStatus" role="status" aria-live="polite"></p></section>
-      <footer style="justify-content:flex-end"><button id="close" type="button">关闭</button></footer></dialog>`;
+      </div><footer class="close-footer"><button id="close" type="button">关闭</button></footer></dialog>`;
     const $=s=>shadow.querySelector(s), prompt=$('#prompt'), status=$('#status'), focus=$('#focus');
     let launchTimer=null, revision=0, opening=false, analysisPort=null, conversation=null;
     const runtime=options.runtime || root.chrome?.runtime;
@@ -320,25 +321,32 @@
     const pickDirectory=target=>event=>{
       if(event?.isTrusted!==true||analysisPort||opening||closed||projectLoading)return;
       cancelLaunchCheck();
+      const localStatus=target===rootInput?$('#pickRootStatus'):$('#pickPathStatus');
+      const showPickerStatus=(message,failed=false)=>{
+        localStatus.hidden=false;
+        localStatus.textContent=message+(failed?'\n请先完成本机桥接安装：在 Chrome 加载的扩展文件夹运行 Install-Codex-Bridge.command（macOS）或 install-codex-bridge.sh（Linux），看到“安装成功”后刷新 Grafana 再试。仅加载扩展还不够。':'');
+        localStatus.setAttribute('style','white-space:pre-wrap'+(failed?';color:#ffb7b7':''));
+        analysisStatus(message);
+      };
       try{
         if(!runtime?.connect)throw Error('选择目录需要安装 EasyGrafana 扩展及最新本机桥接。');
         const port=runtime.connect({name:'easygrafana-analysis'});analysisPort=port;analysisBusy(true);
-        analysisStatus('正在打开系统目录窗口，请选择目录或取消…');
+        showPickerStatus('正在打开系统目录窗口，请选择目录或取消…');
         port.onMessage.addListener(message=>{
           if(analysisPort!==port||closed)return;
           if(message.type==='bridge-status'){displayBridgeStatus(message);return;}
-          if(message.type==='status'){analysisStatus(message.message);return;}
+          if(message.type==='status'){showPickerStatus(message.message);return;}
           if(message.type==='directory'){
             try{const selected=absolutePath(message.path);if(!selected)throw Error();target.value=selected;dirty=true;
               rememberSelection(target,selected);
-              analysisStatus('已选择目录，将自动记住并在下次打开时使用。已有对话需重新分析。');
-            }catch{analysisStatus('目录选择返回了无效路径，原路径已保留。');}
-          }else analysisStatus(message.type==='cancelled'?'已取消选择，原路径已保留。':message.message||'选择目录失败，请更新本机桥接后重试。');
+              showPickerStatus('已选择目录，将自动记住并在下次打开时使用。已有对话需重新分析。');
+            }catch{showPickerStatus('目录选择返回了无效路径，原路径已保留。');}
+          }else showPickerStatus(message.type==='cancelled'?'已取消选择，原路径已保留。':message.message||'选择目录失败，请更新本机桥接后重试。',message.type!=='cancelled');
           releaseAnalysis();
         });
-        port.onDisconnect.addListener(()=>{const error=runtime.lastError;if(analysisPort!==port||closed)return;releaseAnalysis();analysisStatus('目录选择连接中断，请安装或更新本机桥接后重试。');});
+        port.onDisconnect.addListener(()=>{const error=runtime.lastError;if(analysisPort!==port||closed)return;releaseAnalysis();showPickerStatus('未能连接本机桥接，可能尚未安装成功或需要重新安装。',true);});
         port.postMessage({type:'pick-directory'});
-      }catch(error){releaseAnalysis();analysisStatus(error.message);}
+      }catch(error){releaseAnalysis();showPickerStatus(error.message,true);}
     };
     $('#pickRoot').onclick=pickDirectory(rootInput);$('#pickPath').onclick=pickDirectory(path);
     includeCode.addEventListener('change',()=>{
