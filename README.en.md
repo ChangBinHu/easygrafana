@@ -4,6 +4,29 @@
 
 A Chrome / Edge extension for Grafana Explore queries, selected-text actions, and in-page AI analysis with follow-up questions. UI labels are currently in Chinese.
 
+## Mac manual-install quick start
+
+These steps use Chrome. Skip step 3 for log-only API analysis; API code context and local Codex require the bridge.
+
+1. **Download and extract** [EasyGrafana.zip](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip) by double-clicking it in Finder. Move the extracted folder to its permanent location before loading it. Do not move or delete it after installation.
+2. **Load the extension**: open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**. Select the folder that **directly contains `manifest.json`**, not the ZIP or its parent folder. Confirm EasyGrafana appears with the version shown in this document's title.
+3. **Install the bridge**: in Finder, open **the same folder loaded by Chrome** and double-click `Install-Codex-Bridge.command`. Wait for a successful installation message, then press Enter to exit. If Node.js or Codex CLI is missing, follow the installer instructions and rerun it. Local Codex analysis also requires `codex login`; an existing login can be reused. Uninstalling only the extension and bridge does not remove Node.js, Codex or its login, so existing dependencies need not be reinstalled.
+4. **Refresh Grafana and analyze**: open **AI 分析** from the query bar or the selected-text toolbar. Configure the chosen setup below, review the content, then click **直接分析**. Follow-ups are available below the answer.
+
+| Setup | First-use configuration |
+| --- | --- |
+| API, logs only | Save the service URL, model and key in the extension popup → 模型 API 设置（SK）; choose 模型 API（SK）, click 刷新配置, and uncheck 结合本机项目代码 |
+| API with code | Configure the API and install the bridge; choose 模型 API（SK）, keep 结合本机项目代码 checked, and choose the correct source directory |
+| Local Codex | Install the bridge and sign in to your own Codex account; choose 本机 Codex（复用登录）; no API key is needed and only logs are analyzed |
+
+If the `.command` file opens as text, right-click the extension folder in Finder and choose **Services → New Terminal at Folder** (wording varies by system language), then run:
+
+```bash
+bash Install-Codex-Bridge.command
+```
+
+The installer detects the extension ID automatically. Refresh Grafana after installation. If the bridge remains unavailable, verify that the installer ran from Chrome's actual loaded folder. Detailed prerequisites, setup differences and troubleshooting follow below.
+
 ## 1. Install the extension
 
 1. Get the [published ZIP](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip) or the current package from the maintainer. This guide describes 1.23.1; check the installed version on the extensions page.

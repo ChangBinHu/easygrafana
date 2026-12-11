@@ -4,6 +4,29 @@
 
 Chrome / Edge 的 Grafana Explore 扩展：简易/高级日志查询、选区操作，以及在页面内分析日志和继续追问。
 
+## Mac 手动安装快速指南
+
+以下按 Chrome 演示。仅用 SK 分析日志可跳过第 3 步；SK 结合本机代码和本机 Codex 都需要安装桥接。
+
+1. **下载、解压并放好文件夹**：下载 [EasyGrafana.zip](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip)，在访达中双击解压。先把解压文件夹放到准备长期保留的位置，再进行下一步；安装后不要移动或删除它。
+2. **加载扩展**：Chrome 地址栏打开 `chrome://extensions`，开启右上角「开发者模式」，点击「加载已解压的扩展程序」。选择**直接包含 `manifest.json` 的文件夹**，不要选择 ZIP 或外层父目录。确认扩展列表出现 EasyGrafana，版本与本文标题一致。
+3. **安装本机桥接**：在访达打开**刚才 Chrome 加载的同一个文件夹**，双击 `Install-Codex-Bridge.command`。终端显示安装成功后，按回车退出。若提示缺少 Node.js 或 Codex CLI，按提示补齐依赖后重新运行；使用本机 Codex 分析还需运行 `codex login`，已有登录可复用。只卸载扩展和桥接不会卸载 Node.js、Codex 或清除 Codex 登录，不必重复安装已有依赖。
+4. **刷新并开始使用**：刷新 Grafana Explore 日志页，点击查询栏的「AI 分析」，或选中文字后点击浮层里的「AI 分析」。按下表完成首次配置，检查内容后点击「直接分析」，回答下方可继续追问。
+
+| 你要使用的方式 | 弹窗里的操作 |
+| --- | --- |
+| SK 纯日志 | 先在扩展图标 →「模型 API 设置（SK）」保存服务地址、模型名和 SK；选择「模型 API（SK）」并点「刷新配置」，取消「结合本机项目代码」 |
+| SK 结合本机代码 | 完成 API 配置与桥接安装；选择「模型 API（SK）」，保留「结合本机项目代码」勾选，展开项目目录并选择正确源码文件夹 |
+| 本机 Codex | 完成桥接安装及自己的 Codex 登录；选择「本机 Codex（复用登录）」，无需配置 SK；此方式仅分析日志 |
+
+如果 `.command` 文件双击后被当作文本打开，可在访达中右键该扩展文件夹，选择「服务 → 新建位于文件夹位置的终端窗口」（具体名称因系统语言而异），然后运行：
+
+```bash
+bash Install-Codex-Bridge.command
+```
+
+桥接安装器会自动识别扩展 ID，无需手动填写。**安装成功后先刷新 Grafana**；若仍提示桥接不可用，核对运行安装器的目录与 Chrome 加载来源是否一致。完整依赖说明、三种方式的区别和排错见下文。
+
 ## 第一步：安装浏览器扩展
 
 1. 获取扩展 ZIP：[已发布版本](https://github.com/ChangBinHu/easygrafana/releases/latest/download/EasyGrafana.zip)，或使用维护者提供的当前版本安装包。本文对应 1.23.1；下载后可在扩展管理页核对版本。
